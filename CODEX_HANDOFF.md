@@ -15,7 +15,7 @@ Develop software and hardware for a modular trim-tab controller for a roughly 6 
 - Manual input cancels AUTO. Required-input loss must stop AUTO, enter DEGRADED, and never restart AUTO automatically when data returns.
 - Web UI is for setup/status; local control must not depend on Wi-Fi.
 - Small display, illuminated physical buttons, and a web settings UI are the direction. CAN/NMEA is optional.
-- Waveshare hardware is reported purchased; verify exact model/revision. No actuator, driver, fuse, cable, connector, enclosure, or final GPIO selection has been approved.
+- Waveshare ESP32-S3-Touch-AMOLED-1.75-G (SKU 31264) purchase confirmed; verify PCB revision. No actuator, driver, fuse, cable, connector, enclosure, or final GPIO selection has been approved.
 - Keep unknown vessel and actuator values as TBD. Do not invent AUTO thresholds or power ratings.
 
 ## Current implementation
@@ -44,7 +44,7 @@ Read these before changing hardware behavior:
 
 ## Next work — electrical priority
 
-1. Confirm the purchased Waveshare board's exact SKU and PCB revision; map its power input and exposed pins from the matching schematic.
+1. Verify the confirmed Waveshare board's PCB revision; map its power input and exposed pins from the matching schematic.
 2. Measure the controller input current with display, Wi-Fi, and GPS active; obtain Lenco 15054-001's permitted voltage and current before selecting a converter or motor stage.
 3. Draw separate controller and motor power branches and preserve the hardware-independent manual path/interlock. Mechanical fitment is deferred; P-11/P-12 still require physical bench evidence.
 

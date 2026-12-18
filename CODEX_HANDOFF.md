@@ -15,7 +15,7 @@ Develop software and hardware for a modular trim-tab controller for a roughly 6 
 - Manual input cancels AUTO. Required-input loss must stop AUTO, enter DEGRADED, and never restart AUTO automatically when data returns.
 - Web UI is for setup/status; local control must not depend on Wi-Fi.
 - Small display, illuminated physical buttons, and a web settings UI are the direction. CAN/NMEA is optional.
-- No actuator, driver, fuse, cable, connector, enclosure, or final GPIO selection has been approved.
+- Waveshare hardware is reported purchased; verify exact model/revision. No actuator, driver, fuse, cable, connector, enclosure, or final GPIO selection has been approved.
 - Keep unknown vessel and actuator values as TBD. Do not invent AUTO thresholds or power ratings.
 
 ## Current implementation
@@ -27,7 +27,7 @@ Current source branch: work/codex-trimtab-modules, latest code commit 36d859e (s
 - test/control_logic_test.cpp exercises the same state, command, input, timing, simulation, and telemetry paths used by firmware for P-01 through P-10. P-11 and P-12 remain physical bench checks only.
 - Wi-Fi startup is non-blocking. Local input handling runs every loop whether or not Wi-Fi is connected.
 - AUTO remains a validity-gated placeholder and does not calculate trim from boat data.
-- Owner-selected preliminary actuator candidate: Lenco 101 Standard, part 15054-001 (12 V, 57.15 mm stroke). Exact seller item, permitted 14 V charging voltage, current, mechanical fit, and left/right quantity remain unverified in ACTUATOR_DATA.md.
+- Owner-selected preliminary actuator candidate: Lenco 101 Standard, part 15054-001 (12 V, 57.15 mm stroke). Current and allowed charging voltage remain TBD. Mechanical fit is deferred.
 - Earlier baseline CI run [45241019073](https://github.com/Hamster555/Tt/actions/runs/45241019073) passed, but predates this refactor.
 - CI run [45258585571](https://github.com/Hamster555/Tt/actions/runs/45258585571) exposed the P-10 endpoint bug; the fix uses direction-specific endpoint checks. CI run [45259694035](https://github.com/Hamster555/Tt/actions/runs/45259694035), attempt 2, passed P-01–P-10, ESP32-S3 build, Wokwi lint, and Wokwi simulation. Attempt 1 hit a Wokwi API transport close (code 1006); retry passed.
 - Local verification could not run on the Codex host: g++, pio, and wokwi-cli are unavailable, and WOKWI_CLI_TOKEN is not present locally.
@@ -42,11 +42,11 @@ Read these before changing hardware behavior:
 4. `ACTUATOR_DATA.md`
 5. `BENCH_VALIDATION.md`
 
-## Next software work
+## Next work — electrical priority
 
-1. Resolve open software and hardware decisions in CONTROL_REQUIREMENTS.md, DESIGN_BASELINE.md, and ACTUATOR_DATA.md only from owner decisions, datasheets, and measurements.
-2. Gather exact actuator and vessel electrical data; no current draw or allowed 14 V charging range is confirmed for the candidate actuators.
-3. Plan and record physical P-11/P-12 bench validation after a real independent manual path and hardware interlocks are built. Do not describe the firmware as marine-ready.
+1. Confirm the purchased Waveshare board's exact SKU and PCB revision; map its power input and exposed pins from the matching schematic.
+2. Measure the controller input current with display, Wi-Fi, and GPS active; obtain Lenco 15054-001's permitted voltage and current before selecting a converter or motor stage.
+3. Draw separate controller and motor power branches and preserve the hardware-independent manual path/interlock. Mechanical fitment is deferred; P-11/P-12 still require physical bench evidence.
 
 ## Hardware inputs still needed
 

@@ -8,8 +8,8 @@ Scope: single-controller trim-tab prototype for a roughly 6 m planing boat. This
 | Phase | Status | Exit condition |
 |---|---|---|
 | 1. Behavior contract | Complete as a software baseline | Open behavior variables below are resolved before automatic trim logic is enabled |
-| 2. Controller and interface choice | Provisional bench candidate and interface risks documented; no purchase decision | Confirm physical display readability, I/O expansion, mounting, and delivered cost |
-| 3. Actuator and power requirements | Waiting on actuator and vessel electrical data | Complete `ACTUATOR_DATA.md` from actual datasheets and measurements |
+| 2. Controller and interface choice | Owner reports Waveshare board purchased; exact SKU/revision and electrical bench checks pending | Verify model/revision, supply path, current draw, usable I/O, mounting, and outdoor readability |
+| 3. Actuator and power requirements | Lenco 101 Standard 15054-001 selected as preliminary candidate; actuator and vessel electrical data remain TBD | Confirm permitted supply range and operating/stall current; characterize the purchased controller supply load before selecting power conversion or motor drivers |
 | 4. Firmware structure | Shared testable modules are used by firmware and host tests; firmware remains a Wokwi prototype | ESP32-S3 build, Wokwi lint, and startup simulation passed in CI run 45259694035 attempt 2; no vessel algorithm before its inputs/limits are set |
 | 5. Automated checks | Host coverage for P-01–P-10 is implemented against ControlCore; CI run 45259694035 attempt 2 passed host tests, ESP32-S3 build, Wokwi lint, and simulation; P-11/P-12 remain physical-only | Keep P-11/P-12 physical-only; repeat CI for future software changes |
 | 6. Bench validation | Checklist prepared; not run | Record results against the selected actuators, driver, supply, and physical override circuit |
@@ -25,11 +25,11 @@ Scope: single-controller trim-tab prototype for a roughly 6 m planing boat. This
 - The 1500 ms web limit and 10 second simulated travel are simulation constants only. Hardware motion duration, travel, input requirements, and position source remain TBD.
 - CI run [45259694035](https://github.com/Hamster555/Tt/actions/runs/45259694035), attempt 2, passed P-01–P-10 host checks, ESP32-S3 compilation, Wokwi diagram lint, and startup simulation. Attempt 1 failed at Wokwi transport (code 1006); retry passed. Earlier run [45258585571](https://github.com/Hamster555/Tt/actions/runs/45258585571) caught the P-10 endpoint bug, fixed by direction-specific endpoint checks. Local verification cannot run because no host C++ compiler, PlatformIO, Wokwi CLI, or local Wokwi token is available.
 
-## Provisional controller candidate
+## Purchased controller candidate — electrical validation pending
 
-Use the **Waveshare ESP32-S3-Touch-AMOLED-1.75-G** as the first display/controller bench candidate. It is one ESP32-S3 controller board with an integrated 1.75-inch round touch AMOLED, QMI8658 six-axis IMU, and an LC76G GPS receiver on the GPS variant. Waveshare lists three external GPIOs and one UART on its header, so the pin budget is tight; the design must reserve a suitable interface for the physical input monitor and output-command interface. A GPIO expander can provide logic I/O for the prototype, but it must never be placed in the independent manual motor-current path.
+The owner reports purchasing the previously discussed Waveshare board. The expected model is **ESP32-S3-Touch-AMOLED-1.75-G**; confirm the exact SKU and PCB revision from the unit label before assigning pins or power wiring. The -G version includes the LC76G GPS receiver. Official documentation lists USB Type-C and a 3.7 V MX1.25 lithium-battery charge/discharge connector; direct 12–14 V vessel-bus input is not documented, so do not apply vessel voltage until Waveshare confirms it. Treat the controller as a separate low-voltage branch behind an appropriately selected and protected conversion stage; converter rating and board input current are TBD; Waveshare does not publish total board current for this use. The external header provides three GPIOs and one UART; reserved I2C and expansion pads and the onboard TCA9554 may support signal I/O after pin/revision verification. None of these pins or expanders is a motor path or the independent manual safety path. Measure board input current with display on, Wi-Fi active, and GPS active before sizing its supply.
 
-The vendor page currently lists the family at **US$29.99–39.99** depending on version. Treat this as a reference only: price, shipping, taxes, and availability depend on the buyer's region. The GPS variant requires an external ceramic antenna. The board is not established as a sealed, sunlight-readable marine instrument; it needs an enclosure and direct outdoor readability review.
+The vendor page currently lists the family at **US$29.99–39.99** depending on version. Treat this as a reference only: price, shipping, taxes, and availability depend on the buyer's region. The GPS version includes an LC76G module and GNSS ceramic antenna. The board is not established as a sealed, sunlight-readable marine instrument; it needs an enclosure and direct outdoor readability review.
 
 ### Why this candidate
 
@@ -47,6 +47,16 @@ The vendor page currently lists the family at **US$29.99–39.99** depending on 
 | Separate display MCU plus control ESP32 | More distributed display options | Violates the agreed single-controller architecture | Rejected |
 
 The board's onboard IMU can be evaluated for the first prototype; do not add a second IMU or buy a sensor breakout until its vibration, calibration, orientation, and dynamic performance are measured on the vessel.
+
+## Electrical work priority
+
+1. Confirm the purchased board's SKU and PCB revision; map the actual power connector and exposed pins against the matching schematic.
+2. Measure controller input current in idle, screen-on, Wi-Fi-active, and GPS-active modes; verify it remains within the selected low-voltage converter's rating.
+3. Obtain Lenco's allowed supply range and operating/stall current for 15054-001, or a controlled test result; do not size the actuator stage from the 20 A Lenco kit fuse reference.
+4. Draw separate controller and motor power branches from the vessel source. The controller GPIO can command only a reviewed logic interface. Size the reversible actuator stage only after current and voltage limits are confirmed.
+5. Keep physical manual switch operation independent of the ESP32 and provide hardware interlocking against simultaneous opposing directions.
+
+No current, fuse, wire, connector, converter, or motor-driver ratings are selected. Mechanical fitment is deferred while electrical data is gathered.
 
 ## Interface and power architecture
 
@@ -97,4 +107,4 @@ No automatic target positions, thresholds, current ratings, wire sizes, or fuse 
 
 ## Evidence and references
 
-Vendor feature and header details: [Waveshare ESP32-S3-Touch-AMOLED-1.75 documentation](https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75). The vendor product page listed US$29.99–39.99 when reviewed on 2026-11-23: [Waveshare product page](https://www.waveshare.com/esp32-s3-touch-amoled-1.75.htm). Generic development-board information: [Espressif ESP32-S3-DevKitC-1](https://www.espressif.com/en/products/devkits/esp32-s3-series/esp32-s3-devkitc-1). I/O-expander reference if needed: [Microchip MCP23017](https://www.microchip.com/en-us/product/MCP23017). An I/O expander is not a safety interlock or motor driver.
+Board feature, power connector, and header details: [Waveshare ESP32-S3-Touch-AMOLED-1.75 documentation](https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75), [official schematic](https://files.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-1.75/ESP32-S3-Touch-AMOLED-1.75.pdf), and [resource index](https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-1.75/Resources-And-Documents). The vendor product page listed US$29.99–39.99 when reviewed on 2026-11-23: [Waveshare product page](https://www.waveshare.com/esp32-s3-touch-amoled-1.75.htm). Generic development-board information: [Espressif ESP32-S3-DevKitC-1](https://www.espressif.com/en/products/devkits/esp32-s3-series/esp32-s3-devkitc-1). I/O-expander reference if needed: [Microchip MCP23017](https://www.microchip.com/en-us/product/MCP23017). An I/O expander is not a safety interlock or motor driver.

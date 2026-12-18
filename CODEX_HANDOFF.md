@@ -27,6 +27,7 @@ Current source branch: work/codex-trimtab-modules, latest code commit 36d859e (s
 - test/control_logic_test.cpp exercises the same state, command, input, timing, simulation, and telemetry paths used by firmware for P-01 through P-10. P-11 and P-12 remain physical bench checks only.
 - Wi-Fi startup is non-blocking. Local input handling runs every loop whether or not Wi-Fi is connected.
 - AUTO remains a validity-gated placeholder and does not calculate trim from boat data.
+- Owner-selected preliminary actuator candidate: Lenco 101 Standard, part 15054-001 (12 V, 57.15 mm stroke). Exact seller item, permitted 14 V charging voltage, current, mechanical fit, and left/right quantity remain unverified in ACTUATOR_DATA.md.
 - Earlier baseline CI run [45241019073](https://github.com/Hamster555/Tt/actions/runs/45241019073) passed, but predates this refactor.
 - CI run [45258585571](https://github.com/Hamster555/Tt/actions/runs/45258585571) exposed the P-10 endpoint bug; the fix uses direction-specific endpoint checks. CI run [45259694035](https://github.com/Hamster555/Tt/actions/runs/45259694035), attempt 2, passed P-01–P-10, ESP32-S3 build, Wokwi lint, and Wokwi simulation. Attempt 1 hit a Wokwi API transport close (code 1006); retry passed.
 - Local verification could not run on the Codex host: g++, pio, and wokwi-cli are unavailable, and WOKWI_CLI_TOKEN is not present locally.

@@ -20,14 +20,14 @@ Develop software and hardware for a modular trim-tab controller for a roughly 6 
 
 ## Current implementation
 
-Current source branch: work/codex-trimtab-modules, latest code commit 36d859e (source only; no firmware release).
+Current source branch: work/codex-trimtab-modules, latest repository commit 10af468 (documentation; source remains the previously validated firmware prototype; no firmware release).
 
 - src/main.cpp is the Wokwi adapter. The shared ControlCore in src/control_logic.h is called by firmware and host tests.
 - Behavior is split into input_processing.h, mode_state.h, command_arbitration.h, actuator_simulation.h, and telemetry.h.
 - test/control_logic_test.cpp exercises the same state, command, input, timing, simulation, and telemetry paths used by firmware for P-01 through P-10. P-11 and P-12 remain physical bench checks only.
 - Wi-Fi startup is non-blocking. Local input handling runs every loop whether or not Wi-Fi is connected.
 - AUTO remains a validity-gated placeholder and does not calculate trim from boat data.
-- Owner-selected preliminary actuator candidate: Lenco 101 Standard, part 15054-001 (12 V, 57.15 mm stroke). Current and allowed charging voltage remain TBD. Mechanical fit is deferred.
+- Owner-selected preliminary actuator candidate: Lenco 101 Standard, part 15054-001 (12 V, 57.15 mm stroke). Lenco separately lists a 24 V 101 Standard, part 15061-001; this is a distinct product variant, not evidence of cross-voltage tolerance. Current and permitted operating voltage (including charging and transients) remain TBD. Mechanical fit is deferred.
 - Earlier baseline CI run [45241019073](https://github.com/Hamster555/Tt/actions/runs/45241019073) passed, but predates this refactor.
 - CI run [45258585571](https://github.com/Hamster555/Tt/actions/runs/45258585571) exposed the P-10 endpoint bug; the fix uses direction-specific endpoint checks. CI run [45259694035](https://github.com/Hamster555/Tt/actions/runs/45259694035), attempt 2, passed P-01–P-10, ESP32-S3 build, Wokwi lint, and Wokwi simulation. Attempt 1 hit a Wokwi API transport close (code 1006); retry passed.
 - Local verification could not run on the Codex host: g++, pio, and wokwi-cli are unavailable, and WOKWI_CLI_TOKEN is not present locally.
@@ -45,12 +45,20 @@ Read these before changing hardware behavior:
 ## Next work — electrical priority
 
 1. Verify the confirmed Waveshare board's PCB revision; map its power input and exposed pins from the matching schematic.
-2. Measure the controller input current with display, Wi-Fi, and GPS active; obtain Lenco 15054-001's permitted voltage and current before selecting a converter or motor stage.
-3. Draw separate controller and motor power branches and preserve the hardware-independent manual path/interlock. Mechanical fitment is deferred; P-11/P-12 still require physical bench evidence.
+2. Record the actual vessel battery chemistry and nominal system (12/24/48 V if applicable) and measure the bus across engine off, cranking, and charging; published engine charging amperes are not an actuator input-voltage specification.
+3. Measure controller input current with display, Wi-Fi, and GPS active; obtain Lenco 15054-001's allowed voltage envelope and running/stall current before selecting conversion or a motor stage.
+4. Draw separate controller and motor power branches and preserve the hardware-independent manual path/interlock. Mechanical fitment is deferred; P-11/P-12 still require physical bench evidence.
+
+## Electrical research update
+
+- Honda publishes nominal 12 V charging examples with very different available current: BF15/20 lists a 12 A regulated alternator; BF200/225/250 lists a 90 A alternator and 60 A charging output. These figures describe charging current, not the voltage envelope at the actuator.
+- Mercury documents an optional dual-mode 12 V/48 V charging system on some V10/V12 installations. Treat this as an example of vessel-system variation, not a basis to assume this project's actuator supports 48 V.
+- Lenco offers 12 V and 24 V actuator variants. Lenco 100 Series keypad kits may have integrated control electronics or a remote solid-state control box. Bennett BOLT diagrams show a direct rocker arrangement and a separate control/relay module for indicator/AutoTrim Pro variants. These are comparison references; do not copy their protection ratings into this design.
+- The controller should be designed around a verified vessel battery/bus and explicit actuator voltage variant, independent of engine make. All actuator range, current, and transient tolerance are still TBD. Sources are recorded in `ACTUATOR_DATA.md` and `DESIGN_BASELINE.md`.
 
 ## Hardware inputs still needed
 
-Fill ACTUATOR_DATA.md with exact actuator models, supply range, running/stall current, stroke/travel, end switches or position feedback, duty cycle, route lengths, and the boat's electrical system. Then review display mounting/sunlight conditions, manual panel layout, degraded-mode permissions, web-command priority in AUTO, and whether the approximately US$100 electronics target excludes enclosure and shipping.
+Fill ACTUATOR_DATA.md with exact actuator models, permitted supply range, running/stall current, stroke/travel, end switches or position feedback, duty cycle, route lengths, and the boat's battery chemistry and electrical system measured across off/cranking/charging states. Then review display mounting/sunlight conditions, manual panel layout, degraded-mode permissions, web-command priority in AUTO, and whether the approximately US$100 electronics target excludes enclosure and shipping.
 
 ## Current unresolved software variables
 

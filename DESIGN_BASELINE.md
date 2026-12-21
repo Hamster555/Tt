@@ -9,7 +9,7 @@ Scope: single-controller trim-tab prototype for a roughly 6 m planing boat. This
 |---|---|---|
 | 1. Behavior contract | Complete as a software baseline | Open behavior variables below are resolved before automatic trim logic is enabled |
 | 2. Controller and interface choice | ESP32-S3-Touch-AMOLED-1.75-G purchase confirmed; PCB revision and electrical bench checks pending | Verify model/revision, supply path, current draw, usable I/O, mounting, and outdoor readability |
-| 3. Actuator and power requirements | Lenco 101 Standard 15054-001 selected as preliminary candidate; actuator and vessel electrical data remain TBD | Confirm permitted supply range and operating/stall current; characterize the purchased controller supply load before selecting power conversion or motor drivers |
+| 3. Actuator and power requirements | Lenco 101 Standard 15054-001 (12 V) selected as preliminary candidate; a distinct 24 V version also exists; vessel electrical system and actuator limits remain TBD | Confirm actual vessel nominal bus and measured range, actuator permitted supply range and operating/stall current; characterize controller load before selecting conversion or motor drivers |
 | 4. Firmware structure | Shared testable modules are used by firmware and host tests; firmware remains a Wokwi prototype | ESP32-S3 build, Wokwi lint, and startup simulation passed in CI run 45259694035 attempt 2; no vessel algorithm before its inputs/limits are set |
 | 5. Automated checks | Host coverage for P-01–P-10 is implemented against ControlCore; CI run 45259694035 attempt 2 passed host tests, ESP32-S3 build, Wokwi lint, and simulation; P-11/P-12 remain physical-only | Keep P-11/P-12 physical-only; repeat CI for future software changes |
 | 6. Bench validation | Checklist prepared; not run | Record results against the selected actuators, driver, supply, and physical override circuit |
@@ -57,6 +57,16 @@ The board's onboard IMU can be evaluated for the first prototype; do not add a s
 5. Keep physical manual switch operation independent of the ESP32 and provide hardware interlocking against simultaneous opposing directions.
 
 No current, fuse, wire, connector, converter, or motor-driver ratings are selected. Mechanical fitment is deferred while electrical data is gathered.
+
+### Compatibility across different engines and vessel systems
+
+The engine is not the voltage selector for this controller. Outboard makers commonly advertise a nominal 12 V charging system and its alternator/charging current (A); that current is not the allowable voltage range at the actuator. Honda examples range from a regulated 12 A alternator on the BF15/20 to a 90 A alternator / 60 A charging output on the BF200/225/250. Some large Mercury V10/V12 installations offer dual-mode 12 V/48 V charging. The trim system must therefore be specified against the vessel battery/bus and selected actuator variant, not engine make alone.
+
+The Lenco 15054-001 under evaluation is specifically the 12 V variant; Lenco lists a separate 24 V 101 Standard (15061-001). Neither product listing provides a permitted voltage envelope, so charging, cranking, and transient tolerance are TBD and require Lenco data plus vessel measurements. A 12 V label is not evidence that a 12 V actuator can be directly connected to every bus called “12 V.” Do not use a 24 V actuator on a 12 V system, or infer compatibility with a 48 V bus. Design the controller electronics branch and motor branch separately, and treat actuator voltage version as a hardware configuration item.
+
+Comparable products reinforce this architecture: Lenco offers integrated keypad control electronics or a remote solid-state control box for some 100 Series keypad kits, with product-family-specific 12 V/24 V variants. Bennett's basic BRC4000 rocker is wired directly in the BOLT actuator circuit; its indicator/AutoTrim Pro configurations add a relay/control module. These product diagrams are useful architectural references only. The project still requires a manual circuit independent of ESP32 availability, an interlock against opposing directions, and a reviewed logic interface between GPIO and the motor stage.
+
+Sources: [Honda BF15/20 charging specification](https://marine.honda.com/outboards/models/portable/BF15-20), [Honda BF200/225/250 charging specification](https://marine.honda.com/outboards/models/highpower/bf200-225-250), [Mercury dual-mode charging description](https://www.mercurymarine.com/us/en/lifestyle/dockline/the-mercury-alternator-advantage--more-power--more-fun--), [Lenco actuator variants](https://lencomarine.navico.com/trim/actuators/), [Lenco control and switch architectures](https://lencomarine.navico.com/controls-and-switches/), [Bennett BOLT wiring diagrams](https://bennetttrimtabs.com/installManuals/BOLT-Wiring-Diagrams-WEB.pdf).
 
 ## Interface and power architecture
 

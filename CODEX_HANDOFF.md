@@ -45,7 +45,7 @@ Read these before changing hardware behavior:
 ## Next work — electrical priority
 
 1. Verify the confirmed Waveshare board's PCB revision; map its power input and exposed pins from the matching schematic.
-2. Record the actual vessel battery chemistry and nominal system (12/24/48 V if applicable) and measure the bus across engine off, cranking, and charging; published engine charging amperes are not an actuator input-voltage specification.
+2. Record the actual vessel nominal electrical system (12/24/48 V if applicable) and measure the bus across engine off, cranking, and charging; published engine charging amperes are not an actuator input-voltage specification.
 3. Measure controller input current with display, Wi-Fi, and GPS active; obtain Lenco 15054-001's allowed voltage envelope and running/stall current before selecting conversion or a motor stage.
 4. Draw separate controller and motor power branches and preserve the hardware-independent manual path/interlock. Mechanical fitment is deferred; P-11/P-12 still require physical bench evidence.
 
@@ -55,10 +55,12 @@ Read these before changing hardware behavior:
 - Mercury documents an optional dual-mode 12 V/48 V charging system on some V10/V12 installations. Treat this as an example of vessel-system variation, not a basis to assume this project's actuator supports 48 V.
 - Lenco offers 12 V and 24 V actuator variants. Lenco 100 Series keypad kits may have integrated control electronics or a remote solid-state control box. Bennett BOLT diagrams show a direct rocker arrangement and a separate control/relay module for indicator/AutoTrim Pro variants. These are comparison references; do not copy their protection ratings into this design.
 - The controller should be designed around a verified vessel battery/bus and explicit actuator voltage variant, independent of engine make. All actuator range, current, and transient tolerance are still TBD. Sources are recorded in `ACTUATOR_DATA.md` and `DESIGN_BASELINE.md`.
+- Lenco Pro Control uses a dedicated ignition/wake adapter on non-Mercury systems and SmartCraft connectivity on compatible Mercury rigs. Key-on means wake/key state, not necessarily a running engine. NMEA 2000 engine data PGNs 127488 (RPM/trim) and 127489 (alternator voltage/status) are possible cross-brand engine inputs through the correct engine interface/gateway; stale or absent data must be treated as unknown. Do not splice into engine proprietary CAN or engine safety/shift circuits.
+- Suzuki control-box documentation separates the remote control, ignition switch, main harness, and control cable and includes neutral-safety and outboard trim/tilt functions. Engine remote wiring is engine-specific. The controller may monitor only a documented wake signal or network data through a protected input/interface.
 
 ## Hardware inputs still needed
 
-Fill ACTUATOR_DATA.md with exact actuator models, permitted supply range, running/stall current, stroke/travel, end switches or position feedback, duty cycle, route lengths, and the boat's battery chemistry and electrical system measured across off/cranking/charging states. Then review display mounting/sunlight conditions, manual panel layout, degraded-mode permissions, web-command priority in AUTO, and whether the approximately US$100 electronics target excludes enclosure and shipping.
+Fill ACTUATOR_DATA.md with exact actuator models, permitted supply range, running/stall current, stroke/travel, end switches or position feedback, duty cycle, route lengths, the boat's nominal electrical system measured across off/cranking/charging states, and the exact documented ignition/wake or NMEA 2000 engine interface available. Then review display mounting/sunlight conditions, manual panel layout, degraded-mode permissions, web-command priority in AUTO, and whether the approximately US$100 electronics target excludes enclosure and shipping.
 
 ## Current unresolved software variables
 

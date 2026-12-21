@@ -22,6 +22,8 @@ This document separates agreed requirements, simulation acceptance checks, and o
 5. **Operator feedback and setup.** The target is a small display for underway status and a web interface for configuration rather than a complex screen menu. Button illumination is required.
 6. **Modular expansion.** A base display/measurement controller should work independently. CAN/NMEA is an optional later expansion, not a first-version dependency.
 7. **No hardware-specific ratings are fixed.** Actuator voltage/current, power-stage ratings, fuse values, wire sizes, and final GPIO mapping remain open until components are selected.
+8. **Engine-running state gates AUTO.** Prefer a documented analog tachometer pulse output from the engine/remote harness; supported NMEA 2000 engine data is an alternate source. If neither source is available and valid, AUTO is unavailable for that installation. Key-on/ignition state by itself does not prove that the engine is running.
+9. **No regulated motor supply.** The actuator motor branch is intended to connect directly to the boat DC bus. Select an actuator whose documented operating range includes the boat's charging voltage; if it does not, select a compatible actuator rather than adding a voltage regulator to the motor branch.
 
 ## Mode and command contract
 
@@ -70,7 +72,7 @@ These are behavior-level checks for the regression suite. The host suite drives 
 ## Open decisions before implementing automatic motion
 
 1. **Actuator data:** voltage, running/stall current, stroke, travel time, end switches/feedback, duty cycle, and environmental requirements.
-2. **Low-speed/engine conditions:** how neutral, engine-off, or low-speed states are detected; whether tabs should deploy or retract; priority versus manual control.
+2. **Low-speed/engine conditions:** identify the documented analog tach pulse lead at the exact engine/remote harness, or an available supported NMEA 2000 engine-running input. Define pulse calibration, running threshold and signal-loss handling from actual hardware. If no valid engine-running source exists, AUTO is unavailable. How neutral or low-speed states affect tab movement remains TBD.
 3. **Planing transition:** how to detect acceleration onto plane, target movement, thresholds, hysteresis, and time delays.
 4. **Turn handling:** what turn signals are available, how turn compensation behaves, and when roll correction should pause.
 5. **Sensor validity:** required inputs for each automatic behavior; freshness limits; IMU/GPS calibration; behavior during GPS loss or inconsistent readings.
